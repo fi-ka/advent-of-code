@@ -2,52 +2,35 @@ package day02
 
 import util.*
 
-fun part1(input: String) {
-    val program = readLines(input).first()
-    val colors = "roygbv"
-    var current = 0
-    val result = program.sumOf { instruction ->
-        val i = colors.indexOf(instruction)
-        val distance: Int
-        if (i <= current)
-            distance = 6 - current + i
-        else
-            distance = i - current
-        current = i
-        distance
+private fun Int.distanceTo(to: Int) = 6 - (6 + this - to) % 6
+
+fun part1(input: String): Int {
+    val program = readLines(input).first().map { "roygbv".indexOf(it) }
+    var from = 0
+    var sum = 0
+    program.forEach { instruction ->
+        sum += from.distanceTo(instruction)
+        from = instruction
     }
 
-    result.println()
+    return sum
 }
 
-fun part2(input: String) {
-    val program = readLines(input).first().toMutableList()
-    val colors = "roygbv"
-    var current = 0
-    var last = 0
+fun part2(input: String): Int {
+    val program = readLines(input).first().map { "roygbv".indexOf(it) }.toMutableList()
+    var from = 0
     var sum = 0
+
     while (program.isNotEmpty()) {
-        current = program.indexOf(program.maxBy { c ->
-            val ci = colors.indexOf(c)
-            if (ci <= last)
-                6 - last + ci
-            else
-                ci - last
-        })
+        val instruction = program.maxBy { to -> from.distanceTo(to) }
 
-        val instruction = program.removeAt(current)
-        val i = colors.indexOf(instruction)
-        if (i <= last)
-            sum += 6 - last + i
-        else
-            sum += i - last
+        program.remove(instruction)
 
-        if (program.isEmpty()) break
-
-        last = i
+        sum += from.distanceTo(instruction)
+        from = instruction
     }
 
-    sum.println()
+    return sum
 }
 
 fun main() {
