@@ -3,27 +3,20 @@ package day05
 import util.*
 
 fun parseButtonOperations(buttons: List<String>): List<(Long) -> Long> {
-    return buttons.map {
-        val button = it.removeSurrounding("[", "]")
-        var op: (Long) -> Long = { value -> value }
-        if (button.matches("""\d""".toRegex())) {
-            op = { value -> value * 10 + button.toInt() }
-        } else if (button.matches("""[*/]\d""".toRegex())) {
-            val digit = button[1].digitToInt()
-            when (button[0]) {
-                '*' -> op = {value -> value * digit}
-                '/' -> op = {value -> value / digit}
-            }
-        } else if (button == "oct") {
-            op = { value -> value.toString(8).toLong()}
-        } else if (button == "bksp") {
-            op = { value -> value.toString().dropLast(1).let { if (it.isNotEmpty()) it.toLong() else 0}}
-        } else if (button.matches("""\d->\d""".toRegex())) {
-            val from = button[0]
-            val to = button[3]
-            op = { value -> value.toString().replace(from, to).toLong()}
+    return buttons.map { button ->
+        val buttonText = button.removeSurrounding("[", "]")
+        val digits = """\d""".toRegex().findAll(buttonText).map { it.value }.toList()
+        val operation = """\d""".toRegex().replace(buttonText, "")
+
+        when (operation) {
+            "" -> { value -> value * 10 + buttonText.toInt() }
+            "*" -> {value -> value * digits.first().toLong()}
+            "/" -> {value -> value / digits.first().toLong()}
+            "->" -> { value -> value.toString().replace(digits[0], digits[1]).toLong()}
+            "oct" -> { value -> value.toString(8).toLong()}
+            "bksp" -> { value -> value.toString().dropLast(1).let { if (it.isNotEmpty()) it.toLong() else 0}}
+            else -> { value -> value }
         }
-        op
     }
 }
 
