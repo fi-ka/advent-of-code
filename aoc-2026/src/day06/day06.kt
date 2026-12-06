@@ -48,79 +48,60 @@ fun part1(input: String): Int {
     return id
 }
 
-fun part2(input: String, target: Int, positions: List<Pair<Int, Int>>) {
+fun part2(input: String, target: Int, positions: List<Pair<Int, Int>>): Set<Pair<Int, Int>> {
     val lines = readLines(input)
-    val lightgrid = mutableMapOf<Int, MutableSet<Int>>()
+    val lights = mutableMapOf<Int, MutableSet<Int>>()
     lines.forEach { line ->
         val ids = """(\d+)""".toRegex().findAll(line).map { it.value.toInt() }.toList()
         val fromId = ids.first()
         val toIds = ids.drop(1)
 
-        ids.forEach {
-            if (it !in lightgrid) lightgrid[it] = mutableSetOf()
-        }
+        toIds.forEach { toId ->
+            if (toId !in lights) lights[toId] = mutableSetOf()
+            if (fromId !in lights) lights[fromId] = mutableSetOf()
 
-        toIds.forEach {
-            lightgrid[fromId]!!.add(it)
-            lightgrid[it]!!.add(fromId)
+            lights[fromId]!!.add(toId)
+            lights[toId]!!.add(fromId)
         }
     }
 
-    val distances = (1..3).map { startId ->
-        val manhattanDistance = mutableMapOf<Int,Int>()
+    val calcDistance = { startId: Int, target: Int ->
+        val manhattanDistance = mutableMapOf<Int, Int>()
         val toVisit = mutableListOf(startId to 0)
         val visited = mutableSetOf<Int>()
         do {
-            val (id,distance) = toVisit.removeFirst()
+            val (id, distance) = toVisit.removeFirst()
             visited.add(id)
             manhattanDistance[id] = distance
-            val toAdd = lightgrid[id]!!.filter { it !in visited && it !in toVisit.map { it.first } }
-            toVisit.addAll(toAdd.map { it to distance+1 })
+            val toAdd = lights[id]!!.filter { it !in visited && it !in toVisit.map { it.first } }
+            toVisit.addAll(toAdd.map { it to distance + 1 })
         } while (toVisit.isNotEmpty())
 
         manhattanDistance[target]!!
     }
 
-    val (pos1, pos2, pos3) = positions
+    val calcReachable = { pos: Pair<Int,Int>, distance: Int ->
+        buildSet {
+            (0..distance).forEach { xDelta ->
+                val yDelta = distance - xDelta
 
-    val pos1Distance = distances[0]
-    val pos2Distance = distances[1]
-    val pos3Distance = distances[2]
-
-    val mults = listOf(1 to 1, -1 to 1, 1 to -1, -1 to -1)
-
-    val pos1Reachable = mutableSetOf<Pair<Int, Int>>()
-    (0..pos1Distance).forEach { xDelta ->
-        mults.forEach { (mx, my) ->
-            val yDelta = pos1Distance - xDelta
-            val x = pos1.first + xDelta * mx
-            val y = pos1.second + yDelta * my
-            pos1Reachable.add(x to y)
+                add(pos.first + xDelta to pos.second + yDelta)
+                add(pos.first + xDelta*-1 to pos.second + yDelta)
+                add(pos.first + xDelta to pos.second + yDelta*-1)
+                add(pos.first + xDelta*-1 to pos.second + yDelta*-1)
+            }
         }
     }
 
-    val pos2Reachable = mutableSetOf<Pair<Int, Int>>()
-    (0..pos2Distance).forEach { xDelta ->
-        mults.forEach { (mx, my) ->
-            val yDelta = pos2Distance - xDelta
-            val x = pos2.first + xDelta * mx
-            val y = pos2.second + yDelta * my
-            pos2Reachable.add(x to y)
-        }
-    }
+    val distance1 = calcDistance(1, target)
+    val distance2 = calcDistance(2, target)
+    val distance3 = calcDistance(3, target)
 
-    val pos3Reachable = mutableSetOf<Pair<Int, Int>>()
-    (0..pos3Distance).forEach { xDelta ->
-        mults.forEach { (mx, my) ->
-            val yDelta = pos3Distance - xDelta
-            val x = pos3.first + xDelta * mx
-            val y = pos3.second + yDelta * my
-            pos3Reachable.add(x to y)
-        }
-    }
+    val pos1Reachable = calcReachable(positions[0], distance1)
+    val pos2Reachable = calcReachable(positions[1], distance2)
+    val pos3Reachable = calcReachable(positions[2], distance3)
 
-    val reachable = pos1Reachable.intersect(pos2Reachable).intersect(pos3Reachable)
-    reachable.println()
+    return pos1Reachable.intersect(pos2Reachable).intersect(pos3Reachable)
 }
 
 fun main() {
