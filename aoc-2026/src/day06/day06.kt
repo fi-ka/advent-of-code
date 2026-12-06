@@ -66,7 +66,7 @@ fun part2(input: String, target: Int, positions: List<Pair<Int, Int>>) {
         }
     }
 
-    val deltas = (1..3).map { startId ->
+    val distances = (1..3).map { startId ->
         val manhattanDistance = mutableMapOf<Int,Int>()
         val toVisit = mutableListOf(startId to 0)
         val visited = mutableSetOf<Int>()
@@ -82,42 +82,45 @@ fun part2(input: String, target: Int, positions: List<Pair<Int, Int>>) {
     }
 
     val (pos1, pos2, pos3) = positions
-    val delta1 = deltas[0]
-    val delta2 = deltas[1]
-    val delta3 = deltas[2]
+
+    val pos1Distance = distances[0]
+    val pos2Distance = distances[1]
+    val pos3Distance = distances[2]
 
     val mults = listOf(1 to 1, -1 to 1, 1 to -1, -1 to -1)
-    (0..delta1).forEach { d1 ->
-        mults.forEach { (mx1, my1) ->
-            val xd1 = delta1 - d1
-            val yd1 = delta1 - xd1
-            val x1 = pos1.first + xd1 * mx1
-            val y1 = pos1.second + yd1 * my1
 
-            (0..delta2).forEach { d2 ->
-                mults.forEach { (mx2, my2) ->
-                    val xd2 = delta2 - d2
-                    val yd2 = delta2 - xd2
-                    val x2 = pos2.first + xd2 * mx2
-                    val y2 = pos2.second + yd2 * my2
-
-                    (0..delta3).forEach { d3 ->
-                         mults.forEach { (mx3, my3) ->
-                            val xd3 = delta3 - d3
-                            val yd3 = delta3 - xd3
-                            val x3 = pos3.first + xd3 * mx3
-                            val y3 = pos3.second + yd3 * my3
-
-                            if (x1 == x2 && x2 == x3 &&
-                                y1 == y2 && y2 == y3) {
-                                (x1 to y1).println()
-                            }
-                         }
-                    }
-                }
-            }
+    val pos1Reachable = mutableSetOf<Pair<Int, Int>>()
+    (0..pos1Distance).forEach { xDelta ->
+        mults.forEach { (mx, my) ->
+            val yDelta = pos1Distance - xDelta
+            val x = pos1.first + xDelta * mx
+            val y = pos1.second + yDelta * my
+            pos1Reachable.add(x to y)
         }
     }
+
+    val pos2Reachable = mutableSetOf<Pair<Int, Int>>()
+    (0..pos2Distance).forEach { xDelta ->
+        mults.forEach { (mx, my) ->
+            val yDelta = pos2Distance - xDelta
+            val x = pos2.first + xDelta * mx
+            val y = pos2.second + yDelta * my
+            pos2Reachable.add(x to y)
+        }
+    }
+
+    val pos3Reachable = mutableSetOf<Pair<Int, Int>>()
+    (0..pos3Distance).forEach { xDelta ->
+        mults.forEach { (mx, my) ->
+            val yDelta = pos3Distance - xDelta
+            val x = pos3.first + xDelta * mx
+            val y = pos3.second + yDelta * my
+            pos3Reachable.add(x to y)
+        }
+    }
+
+    val reachable = pos1Reachable.intersect(pos2Reachable).intersect(pos3Reachable)
+    reachable.println()
 }
 
 fun main() {
